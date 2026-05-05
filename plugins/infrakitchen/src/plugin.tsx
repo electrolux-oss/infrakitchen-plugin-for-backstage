@@ -7,8 +7,8 @@ import {
   PageBlueprint,
 } from '@backstage/frontend-plugin-api';
 
-import { infraKitchenApiRef } from './api/InfraKitchenApi';
-import { InfraKitchenApiClient } from './api/InfraKitchenApiClient';
+import { infraKitchenApiRef } from './components/Infrakitchen/InfraKitchenApi';
+import { InfraKitchenApiClient } from './components/Infrakitchen/InfraKitchenApiClient';
 import { rootRouteRef } from './routes';
 import { InfrakitchenLogo } from '@electrolux-oss/infrakitchen';
 

@@ -31,19 +31,17 @@
     "lint": "backstage-cli package lint",
     "prepack": "backstage-cli package prepack",
     "postpack": "backstage-cli package postpack",
-    "start": "backstage-cli package start",
-    "test": "backstage-cli package test"
+    "start": "backstage-cli package start"
   },
   "dependencies": {
     "@backstage/core-components": "^0.18.9",
     "@backstage/core-plugin-api": "^1.12.5",
     "@backstage/frontend-plugin-api": "^0.16.2",
-    "@backstage/theme": "^0.7.3",
     "@backstage/ui": "^0.14.3",
     "@codemirror/lang-json": "^6.0.2",
     "@codemirror/state": "^6.5.4",
     "@codemirror/view": "^6.39.16",
-    "@electrolux-oss/infrakitchen": "0.3.2-20260505134837-775b1e0",
+    "@electrolux-oss/infrakitchen": "0.3.2",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@fontsource/space-grotesk": "^5.2.10",
@@ -54,8 +52,6 @@
     "ansi-to-react": "^6.2.6",
     "date-fns": "^4.1.0",
     "jwt-decode": "^4.0.0",
-    "material-ui-popup-state": "5.3.6",
-    "moment": "^2.30.1",
     "query-string": "^7.1.3",
     "react-diff-viewer-continued": "^3.4.0",
     "react-infinite-scroll-component": "^6.1.1",
@@ -65,15 +61,10 @@
     "@backstage/cli": "^0.36.1",
     "@backstage/dev-utils": "^1.1.22",
     "@backstage/frontend-dev-utils": "^0.1.1",
-    "@backstage/test-utils": "^1.7.17",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^14.3.1",
-    "@testing-library/user-event": "^14.6.1",
-    "msw": "^1.3.5",
     "react": "^18.3.1"
   },
   "peerDependencies": {
-    "react": "^16.13.1 || ^17.0.0 || ^18.0.0",
+    "react": "^18.0.0",
     "react-router-dom": "*"
   }
 }

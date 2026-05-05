@@ -5,16 +5,16 @@ on:
     branches:
       - main
     paths-ignore:
-      - "**/docs/**"
-      - "**.md"
-      - ".github/**"
+      - '**/docs/**'
+      - '**.md'
+      - '.github/**'
   pull_request:
     branches:
       - main
     paths-ignore:
-      - "**/docs/**"
-      - "**.md"
-      - ".github/**"
+      - '**/docs/**'
+      - '**.md'
+      - '.github/**'
 
 permissions:
   contents: read
@@ -49,10 +49,7 @@ jobs:
         run: yarn backstage-cli repo lint
 
       - name: type checking and declarations
-        run: yarn tsc:full
+        run: yarn tsc:full && yarn lint:all
 
       - name: build
         run: yarn workspaces foreach --all -v --no-private run build
-
-      - name: verify type dependencies
-        run: yarn tsc:full && yarn lint:all

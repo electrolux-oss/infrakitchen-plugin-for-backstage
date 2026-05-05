@@ -16,9 +16,8 @@ import {
 } from '@electrolux-oss/infrakitchen';
 
 import { useApi } from '@backstage/frontend-plugin-api';
-import { infraKitchenApiRef } from '../../api/InfraKitchenApi';
+import { infraKitchenApiRef } from './InfraKitchenApi';
 import { InfraKitchenColorOverrideProvider } from './InfraKitchenColorOverrideProvider';
-import { Box } from '@material-ui/core';
 
 const PermissionFilteredRouter = () => {
   const accessibleRoutes = useFilteredProtectedRoutes();
@@ -46,6 +45,12 @@ const PermissionFilteredRouter = () => {
 };
 
 const allTabs = [
+  {
+    id: 'getting-started',
+    label: 'Getting Started',
+    path: '/',
+    permissionKey: '',
+  },
   {
     id: 'resources',
     label: 'Resources',
@@ -121,6 +126,9 @@ const InfrakitchenApp: FC = () => {
       if (permissions['*'] === 'admin') {
         return true;
       }
+      if (!tab.permissionKey) {
+        return true; // No permission required for this tab
+      }
       // Check if user has any permission level for this resource
       return !!permissions[`api:${tab.permissionKey}`];
     });
@@ -176,18 +184,7 @@ const InfrakitchenApp: FC = () => {
   const activeTabId = tabs[selectedTabIndex]?.id ?? null;
 
   if (loading) {
-    return (
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          height: '100vh',
-        }}
-      >
-        <GradientCircularProgress />
-      </Box>
-    );
+    return <GradientCircularProgress />;
   }
 
   return (
