@@ -1,6 +1,6 @@
-import { FC, useCallback, useMemo } from 'react';
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
-import { Page, Header, Content, HeaderTabs } from '@backstage/core-components';
+import { FC, useMemo } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
+import { Header, Container } from '@backstage/ui';
 import {
   ConfigProvider,
   EventProvider,
@@ -15,8 +15,8 @@ import {
   FavoritesProvider,
 } from '@electrolux-oss/infrakitchen';
 
-import { useApi } from '@backstage/core-plugin-api';
-import { infraKitchenApiRef } from './api/InfraKitchenApi';
+import { useApi } from '@backstage/frontend-plugin-api';
+import { infraKitchenApiRef } from '../../api/InfraKitchenApi';
 import { InfraKitchenColorOverrideProvider } from './InfraKitchenColorOverrideProvider';
 import { Box } from '@material-ui/core';
 
@@ -112,7 +112,6 @@ const allTabs = [
 
 const InfrakitchenApp: FC = () => {
   const location = useLocation();
-  const navigate = useNavigate();
   const { permissions, loading } = usePermissionProvider();
 
   // Filter tabs based on user permissions
@@ -164,15 +163,18 @@ const InfrakitchenApp: FC = () => {
     return index >= 0 ? index : 0;
   }, [location.pathname, basePath, tabs]);
 
-  const handleTabChange = useCallback(
-    (index: number) => {
-      const tab = tabs[index];
-      if (!tab) return;
-      const targetPath = tab.path === '/' ? basePath : `${basePath}${tab.path}`;
-      navigate(targetPath);
-    },
-    [tabs, navigate, basePath],
+  const headerTabs = useMemo(
+    () =>
+      tabs.map(tab => ({
+        id: tab.id,
+        label: tab.label,
+        href: tab.path === '/' ? basePath : `${basePath}${tab.path}`,
+      })),
+    [tabs, basePath],
   );
+
+  const activeTabId = tabs[selectedTabIndex]?.id ?? null;
+
   if (loading) {
     return (
       <Box
@@ -189,23 +191,17 @@ const InfrakitchenApp: FC = () => {
   }
 
   return (
-    <Page themeId="home">
+    <>
       <Header
-        title="InfraKitchen"
-        subtitle="Run your infrastructure like a Michelin-starred kitchen."
+        title="Run your infrastructure like a Michelin-starred kitchen."
+        tabs={headerTabs}
+        activeTabId={activeTabId}
       />
-      <Content>
-        {tabs.length > 0 && (
-          <HeaderTabs
-            selectedIndex={selectedTabIndex}
-            tabs={tabs}
-            onChange={handleTabChange}
-          />
-        )}
+      <Container>
         <PermissionFilteredRouter />
         <GlobalNotificationPopup />
-      </Content>
-    </Page>
+      </Container>
+    </>
   );
 };
 

@@ -1,1 +1,1 @@
-export { infrakitchenPlugin, InfraKitchenApp } from './plugin';
+export { infrakitchenPlugin as default } from './plugin';
