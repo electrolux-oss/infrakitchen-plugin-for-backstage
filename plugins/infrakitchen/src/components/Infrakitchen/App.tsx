@@ -1,6 +1,6 @@
-import { FC, useCallback, useMemo } from 'react';
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
-import { Page, Header, Content, HeaderTabs } from '@backstage/core-components';
+import { FC, useMemo } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
+import { Header, Container } from '@backstage/ui';
 import {
   ConfigProvider,
   EventProvider,
@@ -15,10 +15,10 @@ import {
   FavoritesProvider,
 } from '@electrolux-oss/infrakitchen';
 
-import { useApi } from '@backstage/core-plugin-api';
-import { infraKitchenApiRef } from './api/InfraKitchenApi';
+import { useApi, useRouteRef } from '@backstage/frontend-plugin-api';
+import { infraKitchenApiRef } from './InfraKitchenApi';
+import { rootRouteRef } from '../../routes';
 import { InfraKitchenColorOverrideProvider } from './InfraKitchenColorOverrideProvider';
-import { Box } from '@material-ui/core';
 
 const PermissionFilteredRouter = () => {
   const accessibleRoutes = useFilteredProtectedRoutes();
@@ -46,6 +46,12 @@ const PermissionFilteredRouter = () => {
 };
 
 const allTabs = [
+  {
+    id: 'getting-started',
+    label: 'Getting Started',
+    path: '/',
+    permissionKey: '',
+  },
   {
     id: 'resources',
     label: 'Resources',
@@ -112,7 +118,6 @@ const allTabs = [
 
 const InfrakitchenApp: FC = () => {
   const location = useLocation();
-  const navigate = useNavigate();
   const { permissions, loading } = usePermissionProvider();
 
   // Filter tabs based on user permissions
@@ -122,90 +127,54 @@ const InfrakitchenApp: FC = () => {
       if (permissions['*'] === 'admin') {
         return true;
       }
+      if (!tab.permissionKey) {
+        return true; // No permission required for this tab
+      }
       // Check if user has any permission level for this resource
       return !!permissions[`api:${tab.permissionKey}`];
     });
   }, [permissions]);
 
-  const basePath = useMemo(() => {
-    const path = location.pathname;
-    const knownRoutes = tabs.map(t => t.path);
+  const resolveRoute = useRouteRef(rootRouteRef);
+  const basePath = resolveRoute?.() ?? '/infrakitchen';
 
-    // Try to find the base path by checking if path starts with a potential base + known route
-    for (const route of knownRoutes) {
-      // Find where the route appears in the path
-      const routeIndex = path.indexOf(route);
-      if (routeIndex > 0) {
-        // Check if this is actually the start of a route segment (not part of another segment)
-        const potentialBase = path.substring(0, routeIndex);
-        const afterRoute = path.substring(routeIndex + route.length);
-
-        // Verify: the route should be at the start of what's after the base
-        // and either be at the end or followed by a slash
-        if (afterRoute === '' || afterRoute.startsWith('/')) {
-          return potentialBase.replace(/\/$/, '');
-        }
-      }
-    }
-
-    return path.replace(/\/$/, '') || '/';
-  }, [location.pathname, tabs]);
-
-  // Determine which tab is active based on current path
-  const selectedTabIndex = useMemo(() => {
-    const relativePath =
-      location.pathname.replace(basePath, '').replace(/\/$/, '') || '/';
-    const index = tabs.findIndex(tab => {
-      if (tab.path === '/') {
-        return relativePath === '/';
-      }
-      return relativePath.startsWith(tab.path);
+  const activeTabId = useMemo(() => {
+    const relativePath = location.pathname.startsWith(basePath)
+      ? location.pathname.substring(basePath.length).replace(/\/$/, '') || '/'
+      : '/';
+    const tab = tabs.find(t => {
+      if (t.path === '/') return relativePath === '/';
+      return relativePath.startsWith(t.path);
     });
-    return index >= 0 ? index : 0;
+    return tab?.id ?? tabs[0]?.id ?? null;
   }, [location.pathname, basePath, tabs]);
 
-  const handleTabChange = useCallback(
-    (index: number) => {
-      const tab = tabs[index];
-      if (!tab) return;
-      const targetPath = tab.path === '/' ? basePath : `${basePath}${tab.path}`;
-      navigate(targetPath);
-    },
-    [tabs, navigate, basePath],
+  const headerTabs = useMemo(
+    () =>
+      tabs.map(tab => ({
+        id: tab.id,
+        label: tab.label,
+        href: tab.path === '/' ? basePath : `${basePath}${tab.path}`,
+      })),
+    [tabs, basePath],
   );
+
   if (loading) {
-    return (
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          height: '100vh',
-        }}
-      >
-        <GradientCircularProgress />
-      </Box>
-    );
+    return <GradientCircularProgress />;
   }
 
   return (
-    <Page themeId="home">
+    <>
       <Header
-        title="InfraKitchen"
-        subtitle="Run your infrastructure like a Michelin-starred kitchen."
+        title="Run your infrastructure like a Michelin-starred kitchen."
+        tabs={headerTabs}
+        activeTabId={activeTabId}
       />
-      <Content>
-        {tabs.length > 0 && (
-          <HeaderTabs
-            selectedIndex={selectedTabIndex}
-            tabs={tabs}
-            onChange={handleTabChange}
-          />
-        )}
+      <Container>
         <PermissionFilteredRouter />
         <GlobalNotificationPopup />
-      </Content>
-    </Page>
+      </Container>
+    </>
   );
 };
 

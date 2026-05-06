@@ -1,11 +1,5 @@
-import { createDevApp } from '@backstage/dev-utils';
-import { infrakitchenPlugin, InfraKitchenApp } from '../src/plugin';
+import { createDevApp } from '@backstage/frontend-dev-utils';
 
-createDevApp()
-  .registerPlugin(infrakitchenPlugin)
-  .addPage({
-    element: <InfraKitchenApp />,
-    title: 'Root Page',
-    path: '/infrakitchen',
-  })
-  .render();
+import plugin from '../src';
+
+createDevApp({ features: [plugin] });

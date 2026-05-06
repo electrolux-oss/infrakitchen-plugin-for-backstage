@@ -38,35 +38,7 @@ proxy:
 
 Replace `http://your-infrakitchen-instance:7777` with your actual InfraKitchen instance URL.
 
-### 3. Add the plugin to your app
-
-Edit `packages/app/src/App.tsx` to import and use the plugin:
-
-```tsx
-// Add the import at the top
-import { InfraKitchenApp } from '@electrolux-oss/infrakitchen-plugin-for-backstage';
-
-// Add the route inside your FlatRoutes component
-const routes = (
-  <FlatRoutes>
-    {/* ...other routes */}
-    <Route path="/infrakitchen" element={<InfraKitchenApp />} />
-  </FlatRoutes>
-);
-```
-
-### 4. Add navigation item (Optional)
-
-To add InfraKitchen to your sidebar navigation, edit `packages/app/src/components/Root/Root.tsx`:
-
-```tsx
-import CloudIcon from '@material-ui/icons/Cloud';
-
-// Inside your SidebarPage component
-<SidebarItem icon={CloudIcon} to="infrakitchen" text="InfraKitchen" />;
-```
-
-### 5. Start your Backstage app
+### 3. Start your Backstage app
 
 ```bash
 yarn dev
@@ -110,14 +82,6 @@ To develop the plugin in isolation:
 ```bash
 yarn start
 ```
-
-## API
-
-The plugin exports the following:
-
-- **`InfraKitchenApp`**: The main component that renders the InfraKitchen interface
-- **`infrakitchenPlugin`**: The plugin instance
-- **`infraKitchenApiRef`**: API reference for the InfraKitchen API client
 
 ## Contributing
 
