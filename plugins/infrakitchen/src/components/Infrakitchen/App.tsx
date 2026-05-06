@@ -15,8 +15,9 @@ import {
   FavoritesProvider,
 } from '@electrolux-oss/infrakitchen';
 
-import { useApi } from '@backstage/frontend-plugin-api';
+import { useApi, useRouteRef } from '@backstage/frontend-plugin-api';
 import { infraKitchenApiRef } from './InfraKitchenApi';
+import { rootRouteRef } from '../../routes';
 import { InfraKitchenColorOverrideProvider } from './InfraKitchenColorOverrideProvider';
 
 const PermissionFilteredRouter = () => {
@@ -134,41 +135,18 @@ const InfrakitchenApp: FC = () => {
     });
   }, [permissions]);
 
-  const basePath = useMemo(() => {
-    const path = location.pathname;
-    const knownRoutes = tabs.map(t => t.path);
+  const resolveRoute = useRouteRef(rootRouteRef);
+  const basePath = resolveRoute?.() ?? '/infrakitchen';
 
-    // Try to find the base path by checking if path starts with a potential base + known route
-    for (const route of knownRoutes) {
-      // Find where the route appears in the path
-      const routeIndex = path.indexOf(route);
-      if (routeIndex > 0) {
-        // Check if this is actually the start of a route segment (not part of another segment)
-        const potentialBase = path.substring(0, routeIndex);
-        const afterRoute = path.substring(routeIndex + route.length);
-
-        // Verify: the route should be at the start of what's after the base
-        // and either be at the end or followed by a slash
-        if (afterRoute === '' || afterRoute.startsWith('/')) {
-          return potentialBase.replace(/\/$/, '');
-        }
-      }
-    }
-
-    return path.replace(/\/$/, '') || '/';
-  }, [location.pathname, tabs]);
-
-  // Determine which tab is active based on current path
-  const selectedTabIndex = useMemo(() => {
-    const relativePath =
-      location.pathname.replace(basePath, '').replace(/\/$/, '') || '/';
-    const index = tabs.findIndex(tab => {
-      if (tab.path === '/') {
-        return relativePath === '/';
-      }
-      return relativePath.startsWith(tab.path);
+  const activeTabId = useMemo(() => {
+    const relativePath = location.pathname.startsWith(basePath)
+      ? location.pathname.substring(basePath.length).replace(/\/$/, '') || '/'
+      : '/';
+    const tab = tabs.find(t => {
+      if (t.path === '/') return relativePath === '/';
+      return relativePath.startsWith(t.path);
     });
-    return index >= 0 ? index : 0;
+    return tab?.id ?? tabs[0]?.id ?? null;
   }, [location.pathname, basePath, tabs]);
 
   const headerTabs = useMemo(
@@ -180,8 +158,6 @@ const InfrakitchenApp: FC = () => {
       })),
     [tabs, basePath],
   );
-
-  const activeTabId = tabs[selectedTabIndex]?.id ?? null;
 
   if (loading) {
     return <GradientCircularProgress />;
