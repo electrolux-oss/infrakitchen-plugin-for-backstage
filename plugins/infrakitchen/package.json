@@ -41,7 +41,7 @@
     "@codemirror/lang-json": "^6.0.2",
     "@codemirror/state": "^6.5.4",
     "@codemirror/view": "^6.39.16",
-    "@electrolux-oss/infrakitchen": "0.3.2",
+    "@electrolux-oss/infrakitchen": "0.3.2-20260623105707-7de9510",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@fontsource/space-grotesk": "^5.2.10",

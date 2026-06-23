@@ -1,4 +1,4 @@
-import { FC, useMemo } from 'react';
+import { FC, Suspense, useMemo } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { Header, Container } from '@backstage/ui';
 import {
@@ -12,7 +12,6 @@ import {
   useFilteredProtectedRoutes,
   usePermissionProvider,
   GradientCircularProgress,
-  FavoritesProvider,
 } from '@electrolux-oss/infrakitchen';
 
 import { useApi, useRouteRef } from '@backstage/frontend-plugin-api';
@@ -22,33 +21,43 @@ import { InfraKitchenColorOverrideProvider } from './InfraKitchenColorOverridePr
 
 const PermissionFilteredRouter = () => {
   const accessibleRoutes = useFilteredProtectedRoutes();
-  const { permissions } = usePermissionProvider();
-
-  // If no permissions are defined yet, don't render any routes
-  if (Object.keys(permissions).length === 0) {
-    return null;
-  }
 
   return (
     <>
       <RouterSnackbarWrapper />
-      <Routes>
-        {accessibleRoutes.map((route, index) => (
-          <Route
-            key={route.path || index}
-            path={route.path}
-            element={route.Component ? <route.Component /> : route.element}
-          />
-        ))}
-      </Routes>
+      <Suspense fallback={<GradientCircularProgress />}>
+        <Routes>
+          {accessibleRoutes.map((route, index) => {
+            const element = route.Component ? (
+              <route.Component />
+            ) : (
+              route.element
+            );
+
+            if (route.path === '/') {
+              return (
+                <Route key={route.path || index} index element={element} />
+              );
+            }
+
+            return (
+              <Route
+                key={route.path || index}
+                path={route.path?.replace(/^\//, '')}
+                element={element}
+              />
+            );
+          })}
+        </Routes>
+      </Suspense>
     </>
   );
 };
 
 const allTabs = [
   {
-    id: 'getting-started',
-    label: 'Getting Started',
+    id: 'dashboard',
+    label: 'Dashboard',
     path: '/',
     permissionKey: '',
   },
@@ -118,7 +127,7 @@ const allTabs = [
 
 const InfrakitchenApp: FC = () => {
   const location = useLocation();
-  const { permissions, loading } = usePermissionProvider();
+  const { permissions } = usePermissionProvider();
 
   // Filter tabs based on user permissions
   const tabs = useMemo(() => {
@@ -159,10 +168,6 @@ const InfrakitchenApp: FC = () => {
     [tabs, basePath],
   );
 
-  if (loading) {
-    return <GradientCircularProgress />;
-  }
-
   return (
     <>
       <Header
@@ -190,13 +195,11 @@ export const AppWrapper = () => {
           webSocketEnabled={false}
         >
           <PermissionProvider>
-            <FavoritesProvider>
-              <EventProvider>
-                <NotificationProvider>
-                  <InfrakitchenApp />
-                </NotificationProvider>
-              </EventProvider>
-            </FavoritesProvider>
+            <EventProvider>
+              <NotificationProvider>
+                <InfrakitchenApp />
+              </NotificationProvider>
+            </EventProvider>
           </PermissionProvider>
         </ConfigProvider>
       </LocalStorageProvider>
