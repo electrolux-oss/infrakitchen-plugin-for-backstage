@@ -3454,7 +3454,7 @@ __metadata:
     "@codemirror/lang-json": "npm:^6.0.2"
     "@codemirror/state": "npm:^6.5.4"
     "@codemirror/view": "npm:^6.39.16"
-    "@electrolux-oss/infrakitchen": "npm:0.3.2-20260623105707-7de9510"
+    "@electrolux-oss/infrakitchen": "npm:0.4.0"
     "@emotion/react": "npm:^11.14.0"
     "@emotion/styled": "npm:^11.14.1"
     "@fontsource/space-grotesk": "npm:^5.2.10"
@@ -3476,10 +3476,10 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@electrolux-oss/infrakitchen@npm:0.3.2-20260623105707-7de9510":
-  version: 0.3.2-20260623105707-7de9510
-  resolution: "@electrolux-oss/infrakitchen@npm:0.3.2-20260623105707-7de9510"
-  checksum: 10c0/e506657fd0d4fe6026d1eb2ff0927405d7cac46f7bba35a2a1cb00da6ca811e9549364621732c03cf3c1a522d9fd95a3ea9a7166c17c980527566a131302c6dd
+"@electrolux-oss/infrakitchen@npm:0.4.0":
+  version: 0.4.0
+  resolution: "@electrolux-oss/infrakitchen@npm:0.4.0"
+  checksum: 10c0/efa483e8ccfb3b6bb8e03f761f7e3a45abfdf974b01f0299c6fbfadc731c5bbeadb55274e9d7d3bccd211f57663859df51da671bf8a3b4c067680e2589be2857
   languageName: node
   linkType: hard
 
